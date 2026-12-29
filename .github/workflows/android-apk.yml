@@ -55,6 +55,22 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Set Android launcher icon
+        run: |
+          pip install cairosvg
+          python - <<'PY'
+          import cairosvg, pathlib, shutil
+          res = pathlib.Path("android/app/src/main/res")
+          for d in res.glob("mipmap-anydpi*"):
+              for f in d.glob("ic_launcher*.xml"):
+                  f.unlink()
+          for density, size in [("mdpi",48),("hdpi",72),("xhdpi",96),("xxhdpi",144),("xxxhdpi",192)]:
+              d = res / ("mipmap-" + density)
+              d.mkdir(parents=True, exist_ok=True)
+              for name in ("ic_launcher.png","ic_launcher_round.png","ic_launcher_foreground.png"):
+                  cairosvg.svg2png(url="icon.svg", write_to=str(d/name), output_width=size, output_height=size)
+          PY
+
       - name: Build debug APK
         run: |
           cd android
