@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101426"><meta name="description" content="Помощник по безопасному восстановлению доступа и генератор паролей">
+<link rel="manifest" href="./manifest.webmanifest"><title>Account Recovery</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#151d32;--line:#2b3857;--muted:#aab6ce;--accent:#a78bfa}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#30245a 0,#11182c 42%,var(--bg) 78%);color:#f8fafc;font:16px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+main{max-width:680px;margin:auto;padding:20px 16px 40px}.hero{text-align:center;padding:20px 8px 16px}.logo{width:64px;height:64px;border-radius:21px;margin:auto;background:linear-gradient(135deg,#7c3aed,#db2777,#f59e0b);display:grid;place-items:center;font-weight:900;font-size:25px;box-shadow:0 12px 34px #7c3aed55}h1{font-size:27px;margin:13px 0 5px}.muted{color:var(--muted);font-size:13px;line-height:1.55}.panel{background:var(--panel);border:1px solid var(--line);border-radius:19px;padding:17px;margin:13px 0;box-shadow:0 12px 28px #0002}h2{font-size:18px;margin:0 0 13px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.tile,.choice{border:1px solid #354361;background:#1c2740;color:#fff;border-radius:15px;padding:15px;text-align:left;cursor:pointer}.tile{min-height:100px}.tile:active,.choice.active{border-color:var(--accent);background:#302957}.tile .emoji{font-size:26px;display:block;margin-bottom:8px}.tile b{font-size:15px}.tile small{display:block;color:#b9c5da;margin-top:4px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.back{border:0;background:none;color:#c4b5fd;padding:5px;cursor:pointer}.hidden{display:none!important}.choices{display:grid;gap:8px}.choice{font-size:14px}.primary{width:100%;border:0;border-radius:13px;padding:14px;background:linear-gradient(90deg,#7c3aed,#db2777);color:white;font-weight:750;font-size:15px;margin-top:12px;cursor:pointer}.primary:disabled{opacity:.4}label{display:block;font-size:13px;color:#cbd5e1;margin:13px 0 7px}input[type=text],input[type=number],textarea{width:100%;border:1px solid #405071;background:#0e172b;color:white;border-radius:11px;padding:12px;font:inherit}input[type=range]{width:100%;accent-color:#a78bfa}.checkrow{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}.checkrow label{display:flex;align-items:center;gap:6px;margin:0;font-size:13px}.output{font:600 17px ui-monospace,monospace;overflow-wrap:anywhere;background:#0c1426;border:1px solid #394665;border-radius:12px;padding:14px;margin-top:12px;min-height:52px}.meter{height:7px;border-radius:9px;background:#34415b;overflow:hidden;margin-top:9px}.meter span{display:block;height:100%;width:0;background:#34d399;transition:width .2s}.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.secondary{border:1px solid #465575;background:#202b45;color:white;border-radius:12px;padding:12px;font-weight:650;cursor:pointer}.steps{padding-left:20px;color:#dbe4f4;font-size:14px;line-height:1.65}.steps li{margin:8px 0}.notice{background:#2b2635;border-left:3px solid #f59e0b;border-radius:9px;padding:11px;color:#fde7b0;font-size:12px;line-height:1.55;margin-top:13px}a.official{display:block;text-align:center;text-decoration:none;background:#f8fafc;color:#111827;border-radius:12px;padding:13px;font-weight:750;margin-top:13px}.tiny{font-size:11px;color:#8996af;line-height:1.5}footer{text-align:center;color:#8491aa;font-size:11px;margin-top:22px}
+</style></head><body><main>
+<header class="hero"><div class="logo">AR</div><h1>Account Recovery</h1><div class="muted">Безопасное восстановление доступа<br>и создание надёжных паролей</div></header>
+<section class="panel" id="home"><h2>Выберите раздел</h2><div class="grid">
+<button class="tile" data-service="instagram"><span class="emoji">📸</span><b>Instagram</b><small>Восстановить доступ</small></button>
+<button class="tile" data-service="facebook"><span class="emoji">🔵</span><b>Facebook</b><small>Восстановить доступ</small></button>
+<button class="tile" data-service="tiktok"><span class="emoji">🎵</span><b>TikTok</b><small>Восстановить доступ</small></button>
+<button class="tile" data-service="telegram"><span class="emoji">✈️</span><b>Telegram</b><small>Восстановить доступ</small></button>
+<button class="tile" id="openGenerator"><span class="emoji">🔐</span><b>Генератор паролей</b><small>Создать новый пароль</small></button>
+<button class="tile" id="openTips"><span class="emoji">🧩</span><b>Вспомнить пароль</b><small>Локальные подсказки</small></button>
+</div></section>
+<section class="panel hidden" id="problem"><div class="row"><h2 id="serviceTitle">Сервис</h2><button class="back" id="backHome">← Назад</button></div><p class="muted">Что произошло?</p><div class="choices" id="choices">
+<button class="choice" data-problem="forgot">Забыл пароль</button><button class="choice" data-problem="phone">Нет доступа к номеру телефона</button><button class="choice" data-problem="email">Нет доступа к почте</button><button class="choice" data-problem="hacked">Аккаунт взломали</button><button class="choice" data-problem="code">Не приходит код входа</button>
+</div><button class="primary" id="showSteps" disabled>Показать инструкцию</button></section>
+<section class="panel hidden" id="result"><div class="row"><h2 id="resultTitle">Инструкция</h2><button class="back" id="backProblem">← Назад</button></div><ol class="steps" id="stepList"></ol><div class="notice">Никому не сообщайте пароли, SMS-коды и резервные коды. Вводите их только в официальном приложении или на официальном сайте.</div><a class="official" id="officialLink" href="#" target="_blank" rel="noopener noreferrer">Открыть официальный сервис ↗</a></section>
+<section class="panel hidden" id="generator"><div class="row"><h2>Генератор паролей</h2><button class="back" data-home>← Назад</button></div>
+<label for="length">Длина: <b id="lengthValue">18</b> символов</label><input id="length" type="range" min="8" max="64" value="18">
+<div class="checkrow"><label><input type="checkbox" id="lower" checked> a–z</label><label><input type="checkbox" id="upper" checked> A–Z</label><label><input type="checkbox" id="digits" checked> 0–9</label><label><input type="checkbox" id="symbols" checked> !@#</label></div>
+<div class="output" id="passwordOutput" aria-live="polite">Нажмите «Создать пароль»</div><div class="meter"><span id="strengthBar"></span></div><p class="tiny" id="strengthText">Пароль генерируется прямо на устройстве. Он не отправляется на сервер.</p>
+<div class="actions"><button class="primary" id="generate">Создать пароль</button><button class="secondary" id="copyPassword">Копировать</button></div></section>
+<section class="panel hidden" id="tips"><div class="row"><h2>Вспомнить пароль</h2><button class="back" data-home>← Назад</button></div><p class="muted">Это локальный помощник: он не входит в аккаунт и не проверяет пароли на сайтах.</p>
+<label for="hint">Что вы помните? (необязательно)</label><input id="hint" type="text" maxlength="40" placeholder="Например, слово или часть фразы">
+<label for="mask">Шаблон (звёздочка означает неизвестный символ)</label><input id="mask" type="text" maxlength="32" placeholder="Например: Rav****2024">
+<button class="primary" id="makeCandidates">Составить варианты по шаблону</button><div id="candidateInfo" class="muted" style="margin-top:12px"></div>
+<div class="notice">Полный перебор без единой подсказки не позволяет определить верный пароль: приложение не имеет эталона для сравнения. Массовые попытки входа в соцсети не выполняются.</div></section>
+<section class="panel"><h2>Важная информация</h2><p class="tiny">Приложение независимое и не связано с Meta, Instagram, TikTok или Telegram. Оно не извлекает пароли с серверов платформ и не обходит защиту. Восстановление выполняет только соответствующий сервис.</p></section>
+<footer>Account Recovery • Версия 1.0</footer></main>
+<script>
+const $=id=>document.getElementById(id);let currentService="",currentProblem="";
+const services={
+instagram:{name:"Instagram",url:"https://www.instagram.com/hacked/",steps:{
+forgot:["На экране входа нажмите «Забыли пароль?».","Введите имя пользователя, почту или номер телефона.","Выберите доступный способ получения ссылки и следуйте инструкциям."],
+phone:["Попробуйте восстановление по имени пользователя или привязанной почте.","Если эти способы недоступны, откройте официальный процесс восстановления и выполните проверку владельца."],
+email:["Попробуйте сброс по привязанному номеру телефона.","Если доступа нет ни к почте, ни к номеру, используйте официальный процесс восстановления."],
+hacked:["Откройте instagram.com/hacked.","Выберите подходящий вариант проблемы.","Выполните проверку личности и следуйте инструкциям Instagram."],
+code:["Проверьте папку «Спам» и правильность контактов.","Проверьте, не пришло ли уведомление на другое устройство.","Повторите запрос позже или используйте другой предложенный способ."]
+}},
+facebook:{name:"Facebook",url:"https://www.facebook.com/login/identify/",steps:{
+forgot:["Откройте поиск аккаунта Facebook.","Найдите профиль по имени, почте или номеру телефона.","Выберите способ сброса и пройдите проверку."],
+phone:["Попробуйте найти аккаунт по адресу электронной почты или имени.","Используйте устройство, с которого ранее входили.","Следуйте предложенной Facebook проверке владельца."],
+email:["Попробуйте восстановление по привязанному номеру телефона.","Если доступ потерян из-за взлома, откройте специальную страницу восстановления."],
+hacked:["Откройте facebook.com/hacked.","По возможности используйте знакомое устройство и браузер.","Выполните шаги проверки безопасности."],
+code:["Проверьте SMS, почту и уведомления на других устройствах.","Убедитесь, что контактные данные введены верно.","Повторите запрос позже или воспользуйтесь поиском аккаунта."]
+}},
+tiktok:{name:"TikTok",url:"https://support.tiktok.com/en/log-in-troubleshoot/log-in/reset-password",steps:{
+forgot:["На экране входа выберите вход по телефону, почте или имени пользователя.","Нажмите «Забыли пароль?».","Выберите сброс по телефону или почте."],
+phone:["Попробуйте другой привязанный способ входа.","Если аккаунт создан через стороннюю платформу, восстановите доступ к ней."],
+email:["Попробуйте сброс по привязанному номеру телефона.","Используйте доступный способ входа, предложенный приложением."],
+hacked:["Если доступ ещё есть, смените пароль и проверьте устройства.","Если доступа нет, обратитесь через официальный раздел поддержки TikTok."],
+code:["Проверьте номер и адрес почты.","Попробуйте другой доступный способ получения кода.","Не отправляйте множество запросов подряд."]
+}},
+telegram:{name:"Telegram",url:"https://telegram.org/faq",steps:{
+forgot:["Код входа может прийти в Telegram на другом активном устройстве.","Если забыли пароль двухэтапной аутентификации, нажмите «Забыли пароль?» и следуйте подсказкам."],
+phone:["Если номер больше не принадлежит вам, обратитесь к оператору для восстановления номера.","Если Telegram открыт на другом устройстве, проверьте настройки номера и активные сеансы."],
+email:["Для пароля двухэтапной проверки используйте процедуру восстановления, предлагаемую Telegram.","Если почта восстановления недоступна, доступные варианты могут быть ограничены."],
+hacked:["Если Telegram открыт на вашем устройстве, завершите неизвестные сеансы в Настройки → Устройства.","Включите двухэтапную аутентификацию и защитите номер."],
+code:["Проверьте сообщения Telegram на других подключённых устройствах.","Введите номер в международном формате.","Сверьтесь с официальным FAQ, если код не приходит."]
+}}
+};
+function hideAll(){["home","problem","result","generator","tips"].forEach(id=>$(id).classList.add("hidden"))}
+document.querySelectorAll("[data-service]").forEach(b=>b.onclick=()=>{currentService=b.dataset.service;currentProblem="";hideAll();$("problem").classList.remove("hidden");$("serviceTitle").textContent=services[currentService].name;document.querySelectorAll(".choice").forEach(x=>x.classList.remove("active"));$("showSteps").disabled=true});
+$("backHome").onclick=()=>{hideAll();$("home").classList.remove("hidden")};$("backProblem").onclick=()=>{hideAll();$("problem").classList.remove("hidden")};
+document.querySelectorAll(".choice").forEach(b=>b.onclick=()=>{currentProblem=b.dataset.problem;document.querySelectorAll(".choice").forEach(x=>x.classList.toggle("active",x===b));$("showSteps").disabled=false});
+$("showSteps").onclick=()=>{const d=services[currentService];$("resultTitle").textContent=d.name+" — инструкция";$("stepList").innerHTML=d.steps[currentProblem].map(x=>"<li>"+x+"</li>").join("");$("officialLink").href=d.url;hideAll();$("result").classList.remove("hidden")};
+$("openGenerator").onclick=()=>{hideAll();$("generator").classList.remove("hidden")};$("openTips").onclick=()=>{hideAll();$("tips").classList.remove("hidden")};document.querySelectorAll("[data-home]").forEach(b=>b.onclick=()=>{hideAll();$("home").classList.remove("hidden")});
+$("length").oninput=()=>{$("lengthValue").textContent=$("length").value};
+function randomInt(max){if(!Number.isSafeInteger(max)||max<1)throw Error("bad range");const a=new Uint32Array(1),limit=Math.floor(4294967296/max)*max;let n;do{crypto.getRandomValues(a);n=a[0]}while(n>=limit);return n%max}
+function makePassword(){let pools=[];if($("lower").checked)pools.push("abcdefghijkmnopqrstuvwxyz");if($("upper").checked)pools.push("ABCDEFGHJKLMNPQRSTUVWXYZ");if($("digits").checked)pools.push("23456789");if($("symbols").checked)pools.push("!@#$%^&*()-_=+[]{}?");if(!pools.length){$("passwordOutput").textContent="Выберите хотя бы один набор символов";return}
+let chars=pools.map(p=>p[randomInt(p.length)]),all=pools.join("");while(chars.length<+$("length").value)chars.push(all[randomInt(all.length)]);for(let i=chars.length-1;i>0;i--){let j=randomInt(i+1);[chars[i],chars[j]]=[chars[j],chars[i]]}
+const pw=chars.join("");$("passwordOutput").textContent=pw;const score=Math.min(100,Math.round(pw.length*2.3+(pools.length-1)*13));$("strengthBar").style.width=score+"%";$("strengthText").textContent=score>80?"Надёжный пароль":"Хороший пароль. Увеличьте длину для большей стойкости."}
+$("generate").onclick=makePassword;$("copyPassword").onclick=async()=>{const p=$("passwordOutput").textContent;if(!p||p.startsWith("Нажмите")||p.startsWith("Выберите"))return;try{await navigator.clipboard.writeText(p);$("copyPassword").textContent="Скопировано ✓";setTimeout(()=>$("copyPassword").textContent="Копировать",1400)}catch{$("copyPassword").textContent="Не удалось скопировать"}};
+$("makeCandidates").onclick=()=>{const mask=$("mask").value.trim();const hint=$("hint").value.trim();if(!mask){$("candidateInfo").textContent=hint?"Подсказка сохранена только в этом поле. Введите шаблон со звёздочками, чтобы составить варианты.":"Введите шаблон, например Rav***2024. Без подсказки определить старый пароль невозможно.";return}
+const stars=(mask.match(/\*/g)||[]).length;if(stars>3){$("candidateInfo").textContent="Для безопасности локальный демонстратор показывает варианты только при 3 или менее неизвестных символах. Используйте менеджер паролей или восстановление сервиса.";return}
+const alphabet="abcdefghjkmnpqrstuvwxyz23456789";let out=[mask];for(let i=0;i<mask.length;i++)if(mask[i]==="*"){let next=[];for(const s of out)for(const c of alphabet){next.push(s.slice(0,i)+c+s.slice(i+1));if(next.length>=60)break}out=next.slice(0,60)}
+$("candidateInfo").textContent="Созданы примеры вариантов локально: "+out.slice(0,8).join(" · ")+(out.length>8?" …":"")+". Это не проверка пароля и не подтверждение входа."};
+if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+</script></body></html>
