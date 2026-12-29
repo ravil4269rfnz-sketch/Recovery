@@ -66,16 +66,71 @@ document.querySelectorAll("[data-service]").forEach(b=>b.onclick=()=>{currentSer
 $("backHome").onclick=()=>{hideAll();$("home").classList.remove("hidden")};$("backProblem").onclick=()=>{hideAll();$("problem").classList.remove("hidden")};
 document.querySelectorAll(".choice").forEach(b=>b.onclick=()=>{currentProblem=b.dataset.problem;document.querySelectorAll(".choice").forEach(x=>x.classList.toggle("active",x===b));$("showSteps").disabled=false});
 $("showSteps").onclick=()=>{const d=services[currentService];$("resultTitle").textContent=d.name+" — инструкция";$("stepList").innerHTML=d.steps[currentProblem].map(x=>"<li>"+x+"</li>").join("");$("officialLink").href=d.url;hideAll();$("result").classList.remove("hidden")};
-$("openGenerator").onclick=()=>{hideAll();$("generator").classList.remove("hidden")};$("openTips").onclick=()=>{hideAll();$("tips").classList.remove("hidden")};document.querySelectorAll("[data-home]").forEach(b=>b.onclick=()=>{hideAll();$("home").classList.remove("hidden")});
+$("openGenerator").onclick=()=>{hideAll();$("generator").classList.remove("hidden");makePassword()};$("openTips").onclick=()=>{hideAll();$("tips").classList.remove("hidden")};document.querySelectorAll("[data-home]").forEach(b=>b.onclick=()=>{hideAll();$("home").classList.remove("hidden")});
 $("length").oninput=()=>{$("lengthValue").textContent=$("length").value};
-function randomInt(max){if(!Number.isSafeInteger(max)||max<1)throw Error("bad range");const a=new Uint32Array(1),limit=Math.floor(4294967296/max)*max;let n;do{crypto.getRandomValues(a);n=a[0]}while(n>=limit);return n%max}
-function makePassword(){let pools=[];if($("lower").checked)pools.push("abcdefghijkmnopqrstuvwxyz");if($("upper").checked)pools.push("ABCDEFGHJKLMNPQRSTUVWXYZ");if($("digits").checked)pools.push("23456789");if($("symbols").checked)pools.push("!@#$%^&*()-_=+[]{}?");if(!pools.length){$("passwordOutput").textContent="Выберите хотя бы один набор символов";return}
-let chars=pools.map(p=>p[randomInt(p.length)]),all=pools.join("");while(chars.length<+$("length").value)chars.push(all[randomInt(all.length)]);for(let i=chars.length-1;i>0;i--){let j=randomInt(i+1);[chars[i],chars[j]]=[chars[j],chars[i]]}
-const pw=chars.join("");$("passwordOutput").textContent=pw;const score=Math.min(100,Math.round(pw.length*2.3+(pools.length-1)*13));$("strengthBar").style.width=score+"%";$("strengthText").textContent=score>80?"Надёжный пароль":"Хороший пароль. Увеличьте длину для большей стойкости."}
-$("generate").onclick=makePassword;$("copyPassword").onclick=async()=>{const p=$("passwordOutput").textContent;if(!p||p.startsWith("Нажмите")||p.startsWith("Выберите"))return;try{await navigator.clipboard.writeText(p);$("copyPassword").textContent="Скопировано ✓";setTimeout(()=>$("copyPassword").textContent="Копировать",1400)}catch{$("copyPassword").textContent="Не удалось скопировать"}};
-$("makeCandidates").onclick=()=>{const mask=$("mask").value.trim();const hint=$("hint").value.trim();if(!mask){$("candidateInfo").textContent=hint?"Подсказка сохранена только в этом поле. Введите шаблон со звёздочками, чтобы составить варианты.":"Введите шаблон, например Rav***2024. Без подсказки определить старый пароль невозможно.";return}
-const stars=(mask.match(/\*/g)||[]).length;if(stars>3){$("candidateInfo").textContent="Для безопасности локальный демонстратор показывает варианты только при 3 или менее неизвестных символах. Используйте менеджер паролей или восстановление сервиса.";return}
-const alphabet="abcdefghjkmnpqrstuvwxyz23456789";let out=[mask];for(let i=0;i<mask.length;i++)if(mask[i]==="*"){let next=[];for(const s of out)for(const c of alphabet){next.push(s.slice(0,i)+c+s.slice(i+1));if(next.length>=60)break}out=next.slice(0,60)}
-$("candidateInfo").textContent="Созданы примеры вариантов локально: "+out.slice(0,8).join(" · ")+(out.length>8?" …":"")+". Это не проверка пароля и не подтверждение входа."};
+function randomInt(max){
+  if(!Number.isSafeInteger(max)||max<1) throw new Error("Некорректный диапазон");
+  if(!window.crypto||typeof window.crypto.getRandomValues!=="function") throw new Error("На этом устройстве недоступен безопасный генератор. Обновите Android System WebView и попробуйте снова.");
+  const a=new Uint32Array(1),limit=Math.floor(4294967296/max)*max;
+  let n;
+  do{window.crypto.getRandomValues(a);n=a[0]}while(n>=limit);
+  return n%max;
+}
+function makePassword(){
+  const length=Number($("length").value);
+  const pools=[];
+  if($("lower").checked)pools.push("abcdefghijkmnopqrstuvwxyz");
+  if($("upper").checked)pools.push("ABCDEFGHJKLMNPQRSTUVWXYZ");
+  if($("digits").checked)pools.push("23456789");
+  if($("symbols").checked)pools.push("!@#$%^&*()-_=+[]{}?");
+  if(!pools.length){
+    $("passwordOutput").textContent="Выберите хотя бы один набор символов";
+    $("strengthBar").style.width="0";
+    $("strengthText").textContent="Нужно включить хотя бы один набор.";
+    return;
+  }
+  try{
+    const chars=pools.map(pool=>pool[randomInt(pool.length)]);
+    const all=pools.join("");
+    while(chars.length<length)chars.push(all[randomInt(all.length)]);
+    for(let i=chars.length-1;i>0;i--){
+      const j=randomInt(i+1);
+      [chars[i],chars[j]]=[chars[j],chars[i]];
+    }
+    $("passwordOutput").textContent=chars.join("");
+    const score=Math.min(100,Math.round(length*2.3+(pools.length-1)*13));
+    $("strengthBar").style.width=score+"%";
+    $("strengthText").textContent=score>=80?"Надёжный пароль. Сохраните его в менеджере паролей.":"Хороший пароль. Для большей стойкости увеличьте длину.";
+    $("copyPassword").textContent="Копировать";
+  }catch(error){
+    $("passwordOutput").textContent="Не удалось создать пароль";
+    $("strengthBar").style.width="0";
+    $("strengthText").textContent=error.message||"Проверьте обновление Android System WebView.";
+  }
+}
+$("generate").addEventListener("click",makePassword);
+$("length").addEventListener("input",()=>{$("lengthValue").textContent=$("length").value});
+["lower","upper","digits","symbols"].forEach(id=>$(id).addEventListener("change",()=>{
+  if(!$("passwordOutput").textContent.startsWith("Нажмите")&&!$("passwordOutput").textContent.startsWith("Выберите"))makePassword();
+}));
+$("copyPassword").addEventListener("click",async()=>{
+  const p=$("passwordOutput").textContent;
+  if(!p||p.startsWith("Нажмите")||p.startsWith("Выберите")||p.startsWith("Не удалось"))return;
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText)await navigator.clipboard.writeText(p);
+    else{
+      const field=document.createElement("textarea");
+      field.value=p;field.style.position="fixed";field.style.opacity="0";
+      document.body.appendChild(field);field.select();
+      const ok=document.execCommand("copy");field.remove();
+      if(!ok)throw new Error("Копирование недоступно");
+    }
+    $("copyPassword").textContent="Скопировано ✓";
+    setTimeout(()=>$("copyPassword").textContent="Копировать",1500);
+  }catch{
+    $("copyPassword").textContent="Не удалось скопировать";
+    setTimeout(()=>$("copyPassword").textContent="Копировать",1800);
+  }
+});
 if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 </script></body></html>
