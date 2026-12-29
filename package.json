@@ -1,0 +1,16 @@
+{
+  "name": "account-recovery-android",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Android wrapper for Account Recovery PWA",
+  "scripts": {
+    "build": "node -e \"require('fs').mkdirSync('www',{recursive:true});for(const f of ['index.html','manifest.webmanifest','sw.js','icon.svg'])if(require('fs').existsSync(f))require('fs').copyFileSync(f,'www/'+f)\""
+  },
+  "dependencies": {
+    "@capacitor/android": "7.4.3",
+    "@capacitor/core": "7.4.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "7.4.3"
+  }
+}
