@@ -1,0 +1,8 @@
+{
+  "appId": "com.ravil.accountrecovery",
+  "appName": "Account Recovery",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
